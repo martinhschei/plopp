@@ -22,7 +22,7 @@
             </a>
         @endforeach
     </div>
-    <div class="actions mt-6">
+    <footer class="mt-6 bg-gray-100 p-4 rounded-md text-center">
         <a href="{{ route('plopp.create') }}" class="text-blue-600 hover:underline">Create a plopp</a>
-    </div>
+    </footer>
 @endsection

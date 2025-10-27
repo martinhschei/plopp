@@ -16,7 +16,7 @@ return new class extends Migration
             $table->string('type');
             $table->decimal('lat', 10, 7);
             $table->decimal('lng', 10, 7);
-            $table->json('meta')->nullable();
+            $table->text('meta')->nullable();
             $table->string('name')->nullable();
             $table->text('description')->nullable();
             $table->timestamp('expires_at')->nullable();

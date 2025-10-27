@@ -8,10 +8,9 @@ class Plopp extends Model
 {
     protected $guarded = [];
     protected $casts = [
-        'meta' => 'array',
         'expires_at' => 'datetime',
     ];
-    
+
     public function shortDescription(): string
     {
         return strlen($this->description) > 25

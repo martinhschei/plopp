@@ -13,9 +13,9 @@
             <div>
                 <label for="type" class="block text-sm font-medium text-gray-700">Type</label>
                 <select name="type" id="type" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2">
+                    <option value="card">Card</option>
                     <option value="image">Image</option>
                     <option value="video">Video</option>
-                    <option value="card">Card</option>
                     <option value="file">File / document (txt, json, pdf, doc, xls, ppt, ...)</option>
                 </select>
             </div>
@@ -65,7 +65,8 @@
                             btn.classList.remove('opacity-70');
                             btn.removeAttribute('aria-busy');
                         }, function(error){
-                            msg.textContent = error.message || 'Unable to retrieve location';
+                            alert(error.message)
+                            // msg.textContent = error.message || 'Unable to retrieve location';
                             btn.textContent = 'Use my location';
                             btn.classList.remove('opacity-70');
                             btn.removeAttribute('aria-busy');
@@ -82,8 +83,8 @@
                 <button type="submit" class="px-4 py-2 bg-blue-600 text-white rounded-md">Save plopp</button>
             </div>
         </form>
-            <div class="actions mt-6">
-                <a href="{{ route('plopp.index') }}" class="text-blue-600 hover:underline">Back to plopp list</a>
-            </div>
+        <footer class="mt-6 bg-gray-50 p-4 rounded-md text-center">
+            <a href="{{ route('plopp.index') }}" class="text-blue-600 hover:underline">Back to plopp list</a>
+        </footer>
     </div>
 @endsection
