@@ -8,8 +8,10 @@
                 {{ $plopp->lat }} // {{ $plopp->lng }}
             </p>
         </section>
+        <section class="bg-gray-100 p-4 rounded-md">
+            <p>{{ $plopp->description }}</p>
+        </section>
         <section>
-            <p class="text-gray-600">{{ $plopp->description }}</p>
             @include('partials.map', [
                 'lat' => $plopp->lat,
                 'lng' => $plopp->lng,
