@@ -3,14 +3,15 @@
 @section('content')
     <h1 class="text-3xl font-bold mb-6">Describe your new plopp</h1>
 
-    <div class="space-y-4">
-        <form id="plop-form" method="POST" action="{{ route('plopp.store') }}" enctype="multipart/form-data" x-data="ploppForm()"  @submit="prepareFiles">
+    <div class="space-y-4" x-data="ploppForm()">
+        <form id="plop-form" method="POST" action="{{ route('plopp.store') }}" enctype="multipart/form-data"  @submit="prepareFiles">
             @csrf
-            <div>
+            <div class="mb-2">
                 <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
                 <input x-model="name" type="text" name="name" id="name" required class="block w-full border border-gray-300 rounded-md shadow-sm p-2">
             </div>
-             <label for="text" class="block text-sm font-medium text-gray-700">Files</label>
+            <div class="mb-2">
+                <label for="text" class="block text-sm font-medium text-gray-700">Files</label>
                 <div
                     x-ref="dropzone"
                     @dragover.prevent="dragover = true"
@@ -74,25 +75,25 @@
                         @change="handleFileInput"
                     />
                 </div>
-            <div>
+            <div class="mb-2">
                 <label for="text" class="block text-sm font-medium text-gray-700">Text content</label>
                 <textarea x-model="text" name="text" id="text" rows="6" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm p-2"></textarea>
             </div>
-            <div class="flex gap-4">
+            <div class="flex gap-4 mb-2">
                 <div>
                     <label for="lat" class="block text-sm font-medium text-gray-700">Latitude</label>
-                    <input x-model="lat" disabled type="number" step="0.00000000000001" name="lat" id="lat" required class="mt-1 block w-full rounded-md shadow-sm p-2">
+                    <input x-model="lat" readonly type="number" name="lat" id="lat" required class="mt-1 block w-full rounded-md shadow-sm p-2">
                 </div>
                 <div>
                     <label for="lng" class="block text-sm font-medium text-gray-700">Longitude</label>
-                    <input x-model="lng" disabled type="number" step="0.00000000000001" name="lng" id="lng" required class="mt-1 block w-full rounded-md shadow-sm p-2">
+                    <input x-model="lng" readonly type="number" name="lng" id="lng" required class="mt-1 block w-full rounded-md shadow-sm p-2">
                 </div>
-                <div class="flex items-end gap-2">
+                <div class="flex items-end">
                     <a href="#" id="use-location" class="self-end text-sm text-blue-600 hover:underline">Use my location</a>
                     <span id="loc-msg" class="text-sm text-gray-600"></span>
                 </div>
             </div>
-            <div class="mt-4">
+            <div class="mb-2">
                 <label class="block text-sm font-medium text-gray-700 mb-1">Select location on map</label>
                 <div id="map"></div>
             </div>
@@ -109,8 +110,8 @@
 @push('scripts')
 <script>
 (function(){
-    const btn = document.getElementById('use-location');
     const msg = document.getElementById('loc-msg');
+    const btn = document.getElementById('use-location');
     if (!btn) return;
 
     btn.addEventListener('click', function(e){
@@ -165,9 +166,11 @@ document.addEventListener("alpine:init", () => {
             const dropped = Array.from(event.dataTransfer.files);
             this.files.push(...dropped);
         },
+
         removeFile(index) {
             this.files.splice(index, 1);
         },
+
         prepareFiles(event) {
             const dt = new DataTransfer();
             this.files.forEach(file => dt.items.add(file));
@@ -178,51 +181,43 @@ document.addEventListener("alpine:init", () => {
             // Initialize the map
             const map = L.map('map').setView([51.505, -0.09], 13); // Default view (London)
 
-            // Add OpenStreetMap tiles
-            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-                maxZoom: 19,
-                attribution: '&copy; OpenStreetMap contributors'
+            L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
+                attribution: '&copy; <a href="https://carto.com/attributions">CARTO</a>'
             }).addTo(map);
 
             // Marker for selected point
             let marker;
 
-            // If user clicks on the map, place/update marker
+            const normalizeCoord = (coord) => {
+                return parseFloat(parseFloat(coord).toFixed(6));
+            };
+
+            const addMarker = (lat, lng) => {
+                if (marker) {
+                    marker.setLatLng([lat, lng]);
+                } else {
+                    marker = L.marker([lat, lng]).addTo(map);
+                }
+
+                map.setView([lat, lng], map.getZoom() ?? 13);
+            };
+
             map.on('click', (e) => {
                 const { lat, lng } = e.latlng;
-                this.lat = lat.toFixed(6);
-                this.lng = lng.toFixed(6);
+                this.lat = normalizeCoord(lat);
+                this.lng = normalizeCoord(lng);
 
-                if (marker) {
-                    marker.setLatLng(e.latlng);
-                } else {
-                    marker = L.marker(e.latlng).addTo(map);
-                }
+                addMarker(lat, lng);
             });
 
             // Listen for locationfound event to set marker from geolocation
             document.addEventListener('locationfound', (e) => {
                 const lat = e.lat;
                 const lng = e.lng;
-                this.lat = lat.toFixed(6);
-                this.lng = lng.toFixed(6);
-                const pos = [lat, lng];
-                map.setView(pos, 15);
-                if (marker) marker.setLatLng(pos);
-                else marker = L.marker(pos).addTo(map);
-            });
+                this.lat = normalizeCoord(lat);
+                this.lng = normalizeCoord(lng);
 
-            // If geolocation button fills coords, move map
-            const btn = document.getElementById('use-location');
-            btn?.addEventListener('click', () => {
-                setTimeout(() => {
-                    if (this.lat && this.lng) {
-                        const pos = [parseFloat(this.lat), parseFloat(this.lng)];
-                        map.setView(pos, 15);
-                        if (marker) marker.setLatLng(pos);
-                        else marker = L.marker(pos).addTo(map);
-                    }
-                }, 1000);
+                addMarker(lat, lng);
             });
         }
     }));
