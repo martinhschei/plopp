@@ -3,6 +3,8 @@
 namespace App\Services;
 
 use App\Models\Plopp;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 
 class PloppService
@@ -15,25 +17,31 @@ class PloppService
     public function validate()
     {
         $validator = Validator::make(request()->all(), [
+            'files' => ['nullable', 'array'],
             'lat' => ['required', 'numeric'],
             'lng' => ['required', 'numeric'],
-            'type' => ['required', 'string', 'max:20'],
             'name' => ['required', 'string', 'max:255'],
-            'meta' => ['nullable', 'string', 'max:2000'],
-            'description' => ['nullable', 'string', 'max:1000'],
+            'text' => ['nullable', 'string', 'max:1000'],
         ]);
 
         if ($validator->fails()) {
             throw new \Illuminate\Validation\ValidationException($validator);
         }
 
-        return $validator->validated();
+        $filePaths = [];
+        foreach (request()->file('files', []) as $file) {
+            $path = $file->store('plopps', 'public');
+            $filePaths[] = $path;
+            Log::debug("Stored file at path: {$path}"); // Debug log
+        }
+
+        return array_merge($validator->validated(), ['file_paths' => $filePaths]);
     }
 
     public function save(array $data): Plopp
     {
         $plopp = new Plopp();
-        $plopp->fill($data);
+        $plopp->fill(Arr::only($data, ['name', 'lat', 'lng', 'text', 'file_paths']));
         $plopp->save();
 
         return $plopp;

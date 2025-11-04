@@ -13,12 +13,11 @@ return new class extends Migration
     {
         Schema::create('plopps', function (Blueprint $table) {
             $table->id();
-            $table->string('type');
+            $table->string('name');
             $table->decimal('lat', 10, 7);
             $table->decimal('lng', 10, 7);
-            $table->text('meta')->nullable();
-            $table->string('name')->nullable();
-            $table->text('description')->nullable();
+            $table->text('text')->nullable();
+            $table->json('file_paths')->nullable();
             $table->timestamp('expires_at')->nullable();
             $table->timestamps();
         });

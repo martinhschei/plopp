@@ -13,6 +13,9 @@
                     <p class="flex text-gray-600 text-xs">
                         {{ $plop->lat }} // {{ $plop->lng }}
                     </p>
+                    <div class="flex text-xs text-gray-600">
+                        <p class="text-gray-600">Opprettet {{ $plop->created_at->format('d-m-Y H:i') }}</p>
+                    </div>
                     @if ($plop->description)
                         <div class="flex text-md text-gray-600 mt-2">
                             <p class="text-gray-600">{{ $plop->shortDescription() }}</p>

@@ -9,7 +9,7 @@
             </p>
         </section>
         <section class="bg-gray-100 p-4 rounded-md">
-            <p>{{ $plopp->description }}</p>
+            <p>{{ $plopp->text  }}</p>
         </section>
         <section>
             @include('partials.map', [

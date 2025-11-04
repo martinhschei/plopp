@@ -8,14 +8,15 @@ class Plopp extends Model
 {
     protected $guarded = [];
     protected $casts = [
+        'file_paths' => 'array',
         'expires_at' => 'datetime',
     ];
 
     public function shortDescription(): string
     {
-        return strlen($this->description) > 25
-            ? substr($this->description, 0, 25) . '...'
-            : $this->description ?? "";
+        return strlen($this->text) > 25
+            ? substr($this->text, 0, 25) . '...'
+            : $this->text ?? "";
     }
 
     public function scopeActive($query)

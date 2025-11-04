@@ -10,7 +10,7 @@ Route::get('/plopp/create', function () {
 })->name('plopp.create');
 
 Route::get('/', function () {
-    return view('plopp.index', ['plops' => \App\Models\Plopp::all()]);
+    return view('plopp.index', ['plops' => \App\Models\Plopp::all()->sortByDesc('created_at')]);
 })->name('plopp.index');
 
 Route::get('/plopp/{plopp}', [PloppController::class, 'show'])->name('plopp.show');
